@@ -368,6 +368,27 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 6vw, 40px)
 .contact { text-align: center; }
 .contact-lead { max-width: 520px; margin: 0 auto 30px; color: var(--text-dim); }
 
+/* ---------- LINKEDIN BADGE ---------- */
+.LI-profile-badge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 36px;
+  min-height: 342px; /* the rendered badge, so a theme re-render does not jump the page */
+}
+.LI-profile-badge iframe { border-radius: 12px; max-width: 100%; }
+
+/* LinkedIn's own pre-render fallback link, which its script leaves in place beside the
+   iframe rather than replacing. Hide it once the real badge is there, but leave it visible
+   and styled if LinkedIn's script is ever blocked, so the section is never empty. */
+.LI-profile-badge:has(iframe) .badge-base__link { display: none; }
+.LI-profile-badge .badge-base__link {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+.LI-profile-badge .badge-base__link:hover { text-decoration: underline; }
+
 /* ---------- FOOTER ---------- */
 .footer { text-align: center; padding: 50px 20px 60px; color: var(--text-dim); font-size: 0.85rem; }
 .footer .muted { color: var(--accent-2); margin-top: 6px; opacity: 0.85; }

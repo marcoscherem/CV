@@ -1,5 +1,5 @@
 /* ============================================================
-   Marcos Cherem — portfolio interactions + content
+   Marcos Cherem, portfolio interactions and content
    ============================================================ */
 
 /* ---------- THEME ---------- */
@@ -11,7 +11,61 @@ toggle.addEventListener("click", () => {
   const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
   root.setAttribute("data-theme", next);
   localStorage.setItem("theme", next);
+  themeLinkedInBadge(next);
 });
+
+/* ---------- LINKEDIN BADGE THEMING ----------
+   LinkedIn's profile.js only themes a badge once, at render time, so the toggle cannot
+   restyle the existing iframe. Instead we keep the original markup and, on each flip,
+   swap in a fresh unrendered copy carrying the other data-theme and re-run LIRenderAll.
+   The badge in index.html is data-theme="dark" (the site default); the first call below
+   corrects it for a returning visitor on light before profile.js loads at the page foot. */
+const liBadgeMarkup = (document.querySelector(".LI-profile-badge") || {}).outerHTML;
+
+function themeLinkedInBadge(theme) {
+  const current = document.querySelector(".LI-profile-badge");
+  if (!current || !liBadgeMarkup) return;
+  if (current.getAttribute("data-theme") === theme) return;
+
+  if (!current.hasAttribute("data-rendered")) {
+    // profile.js has not touched it yet, so the attribute alone is enough.
+    current.setAttribute("data-theme", theme);
+    return;
+  }
+  const holder = document.createElement("div");
+  holder.innerHTML = liBadgeMarkup;
+  const fresh = holder.firstElementChild;
+  fresh.setAttribute("data-theme", theme);
+  current.replaceWith(fresh);
+  if (typeof window.LIRenderAll === "function") window.LIRenderAll();
+  fitLinkedInBadge();
+}
+
+/* LinkedIn measures its iframe on load, before the stylesheet inside it applies, so it
+   locks in a box wider than the card it holds (310px around a 250px card). The iframe is
+   centred but the card is not, which reads as off-centre. Same-origin, so measure the real
+   card and size the iframe to it. Polled briefly because the badge arrives over JSONP and
+   its styles and fonts settle a beat later. */
+function fitLinkedInBadge() {
+  const until = Date.now() + 5000;
+  (function tick() {
+    const iframe = document.querySelector(".LI-profile-badge iframe");
+    const card = iframe && iframe.contentWindow.document.querySelector(".profile-badge");
+    if (card) {
+      // right/bottom, not width/height: LinkedIn insets the card by a pixel, and
+      // sizing to the raw width would clip that pixel off the far edge.
+      const box = card.getBoundingClientRect();
+      if (box.width && box.height) {
+        iframe.style.width = Math.ceil(box.right) + "px";
+        iframe.style.height = Math.ceil(box.bottom) + "px";
+      }
+    }
+    if (Date.now() < until) setTimeout(tick, 150);
+  })();
+}
+
+themeLinkedInBadge(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+fitLinkedInBadge();
 
 /* ---------- NAV SHADOW ON SCROLL ---------- */
 const nav = document.querySelector(".nav");
@@ -90,6 +144,26 @@ const projects = [
     meta: "Awin",
   },
   {
+    title: "Elnath 🐂",
+    desc: "AI job search that will not let you lie. I am building Elnath to productise the hiring pipeline I run on myself: profile, role discovery, tailored CVs and cover letters, interview prep, and negotiation. Its Honesty Engine is the point, refusing to invent experience or metrics, so the application stays the candidate sharpened rather than a bot hallucinating. In private testing with real candidates.",
+    tags: ["Founder", "Honesty Engine", "LLM Pipeline", "Product"],
+    meta: "Founder · Since 2026",
+    link: "https://elnath.careers",
+  },
+  {
+    title: "Elemental Stride 🏃",
+    desc: "The same analytical rigour I bring to IT, applied to human performance. A science-backed wellness blog I founded, write, and grow, covering running, swimming, nutrition, recovery, and the wearable tech worth owning. Publishing weekly since April 2026.",
+    tags: ["Founder", "Writer", "Health & Performance", "SEO Growth"],
+    meta: "Founder and Editor · Since April 2026",
+    link: "https://elementalstride.com",
+  },
+  {
+    title: "Foodie! 🍲",
+    desc: "An AI meal planner built for the Thermomix and Cookidoo, planning the week around recipes the machine can actually cook. Running locally for now and tuned to my own family's tastes, with a public version to follow.",
+    tags: ["AI", "Meal Planning", "Thermomix", "Cookidoo"],
+    meta: "Personal project · In build",
+  },
+  {
     title: "Martial Arts Instructor 🥋",
     desc: "Certified Freestyle Martial Arts instructor and 3rd Dan black belt, teaching classes in Buckingham and Towcester. Training since 2017 alongside my son, I qualified as an instructor in 2024 and am now working toward my 4th Dan black belt and grading examiner certification.",
     tags: ["3rd Dan Black Belt", "Chief Instructor", "Buckingham & Towcester"],
@@ -113,10 +187,11 @@ document.getElementById("cards").innerHTML = projects
 
 /* ---------- SKILLS ---------- */
 const skills = [
-  "AWS", "Terraform", "Terragrunt", "Docker", "GitHub Actions", "Datadog",
-  "Ansible", "Chef", "Internal Developer Platforms", "FinOps", "SRE / DORA",
-  "Palo Alto Prisma (SASE)", "CrowdStrike", "Snyk", "ISO 27001", "Zero Trust",
-  "IAM Lifecycle", "Llama / LLMs", "Model Context Protocol", "Python",
+  "AWS", "Terraform", "Terragrunt", "Cloud Infrastructure as Code", "Docker",
+  "GitHub Actions", "Datadog", "Ansible", "Chef", "Internal Developer Platforms",
+  "FinOps", "SRE / DORA", "Palo Alto Prisma (SASE)", "CrowdStrike", "Snyk",
+  "ISO 27001", "Zero Trust", "IAM Lifecycle", "Llama / LLMs",
+  "MCP Servers (Model Context Protocol)", "Claude Code", "AI Vibecoding", "Python",
   "VMware", "Equinix", "M&A Integration", "Business Continuity",
   "Engineering Leadership", "Polyglot 🌍", "Star Citizen (3,000 hrs) 🚀", "Coffee ☕",
 ];
@@ -133,7 +208,7 @@ const experience = [
     short:
       "Lead a 24-person platform engineering organisation supporting 200+ developers on a hybrid AWS and Equinix estate, with a €4M budget.",
     more:
-      "Unified Systems Engineering, Network Operations, and IT Operations into a single DevOps function; drove change failure rate from 25% to 0% via DORA-tracked, fully automated CI/CD; delivered $1.6M in savings through FinOps and vendor strategy; shipped an Internal Developer Platform; built an LLM-to-MCP AI capability; co-authored the AI governance framework; and led M&A integration and due diligence for ShareASale and Singleview.",
+      "Unified Systems Engineering, Network Operations, and IT Operations into a single DevOps function; cut AWS infrastructure code drift from 25% to 0% with a periodic Terraform drift-detection service on ECS (one task per Terragrunt stack, plans consolidated, no-deletion drift auto-applied and the rest reported); delivered $1.6M in savings through FinOps and vendor strategy; shipped an Internal Developer Platform; built an LLM-to-MCP AI capability; co-authored the AI governance framework; and led M&A integration and due diligence for ShareASale and Singleview.",
   },
   {
     company: "Improbable",
