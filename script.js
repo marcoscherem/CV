@@ -44,26 +44,48 @@ function themeLinkedInBadge(theme) {
 /* LinkedIn measures its iframe on load, before the stylesheet inside it applies, so it
    locks in a box wider than the card it holds (310px around a 250px card). The iframe is
    centred but the card is not, which reads as off-centre. Same-origin, so measure the real
-   card and size the iframe to it. Polled briefly because the badge arrives over JSONP and
-   its styles and fonts settle a beat later. */
+   card and size the iframe to it, then keep watching it: fonts and styles inside the iframe
+   settle late, and a fixed measurement taken too early would crop the card.
+
+   The same pass drives which of the two states the section shows. The plain link is the
+   markup's default so it survives JS being unavailable, and is hidden the moment this runs;
+   it comes back only if LinkedIn's script has not delivered a badge within a few seconds,
+   which is what a tracker blocker looks like. */
+let liObserver = null;
+
 function fitLinkedInBadge() {
-  const until = Date.now() + 5000;
+  const contact = document.querySelector(".contact");
+  if (!contact) return;
+  contact.classList.add("li-pending");
+  if (liObserver) liObserver.disconnect();
+
+  const showLinkBy = Date.now() + 4000;
+  const giveUpBy = Date.now() + 15000;
+
+  const fit = (iframe, card) => {
+    const box = card.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    // Two spare pixels: a font arriving late inside the iframe must not crop the card.
+    iframe.style.width = Math.ceil(box.right) + 2 + "px";
+    iframe.style.height = Math.ceil(box.bottom) + 2 + "px";
+    contact.classList.add("li-has-badge");
+    contact.classList.remove("li-blocked");
+  };
+
   (function tick() {
     const iframe = document.querySelector(".LI-profile-badge iframe");
     const card = iframe && iframe.contentWindow.document.querySelector(".profile-badge");
     if (card) {
-      // right/bottom, not width/height: LinkedIn insets the card by a pixel, and
-      // sizing to the raw width would clip that pixel off the far edge.
-      const box = card.getBoundingClientRect();
-      if (box.width && box.height) {
-        iframe.style.width = Math.ceil(box.right) + "px";
-        iframe.style.height = Math.ceil(box.bottom) + "px";
-        // Marks that LinkedIn's script got through, which is what reserves the
-        // badge's height. Without it a blocked script would leave an empty gap.
-        iframe.closest(".contact").classList.add("li-ready");
+      fit(iframe, card);
+      if (typeof ResizeObserver === "function") {
+        liObserver = new ResizeObserver(() => fit(iframe, card));
+        liObserver.observe(card);
+        return;
       }
+    } else if (Date.now() > showLinkBy) {
+      contact.classList.add("li-blocked");
     }
-    if (Date.now() < until) setTimeout(tick, 150);
+    if (Date.now() < giveUpBy) setTimeout(tick, 200);
   })();
 }
 

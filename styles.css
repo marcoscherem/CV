@@ -377,13 +377,16 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 6vw, 40px)
 }
 /* Reserve the badge's height only once one has actually rendered, so a theme swap does
    not jump the page, while a blocked LinkedIn script leaves no empty hole behind. */
-.li-ready .LI-profile-badge { min-height: 342px; }
+.li-has-badge .LI-profile-badge { min-height: 342px; }
 .LI-profile-badge iframe { border-radius: 12px; max-width: 100%; }
 
 /* LinkedIn's own pre-render fallback link, which its script leaves in place beside the
-   iframe rather than replacing. Hide it once the real badge is there, but leave it visible
-   and styled if LinkedIn's script is ever blocked, so the section is never empty. */
+   iframe rather than replacing. It is visible by default so it still stands in when JS
+   cannot run; script.js hides it on load and brings it back only if no badge arrives.
+   The :has() rule is a belt-and-braces guard, not the mechanism. */
+.li-pending .badge-base__link,
 .LI-profile-badge:has(iframe) .badge-base__link { display: none; }
+.li-blocked .badge-base__link { display: inline-flex; }
 .LI-profile-badge .badge-base__link {
   padding: 12px 22px;
   border: 1px solid var(--border);
