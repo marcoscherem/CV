@@ -374,8 +374,10 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 6vw, 40px)
   justify-content: center;
   align-items: center;
   margin-top: 36px;
-  min-height: 342px; /* the rendered badge, so a theme re-render does not jump the page */
 }
+/* Reserve the badge's height only once one has actually rendered, so a theme swap does
+   not jump the page, while a blocked LinkedIn script leaves no empty hole behind. */
+.li-ready .LI-profile-badge { min-height: 342px; }
 .LI-profile-badge iframe { border-radius: 12px; max-width: 100%; }
 
 /* LinkedIn's own pre-render fallback link, which its script leaves in place beside the
@@ -383,11 +385,20 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 6vw, 40px)
    and styled if LinkedIn's script is ever blocked, so the section is never empty. */
 .LI-profile-badge:has(iframe) .badge-base__link { display: none; }
 .LI-profile-badge .badge-base__link {
+  padding: 12px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
   color: var(--accent);
   font-weight: 500;
   text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.LI-profile-badge .badge-base__link:hover { text-decoration: underline; }
+.LI-profile-badge .badge-base__link:hover {
+  background: var(--card-hover);
+  border-color: var(--accent-2);
+  transform: translateY(-2px);
+}
 
 /* ---------- FOOTER ---------- */
 .footer { text-align: center; padding: 50px 20px 60px; color: var(--text-dim); font-size: 0.85rem; }

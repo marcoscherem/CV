@@ -58,6 +58,9 @@ function fitLinkedInBadge() {
       if (box.width && box.height) {
         iframe.style.width = Math.ceil(box.right) + "px";
         iframe.style.height = Math.ceil(box.bottom) + "px";
+        // Marks that LinkedIn's script got through, which is what reserves the
+        // badge's height. Without it a blocked script would leave an empty gap.
+        iframe.closest(".contact").classList.add("li-ready");
       }
     }
     if (Date.now() < until) setTimeout(tick, 150);
