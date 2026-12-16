@@ -100,6 +100,7 @@ window.addEventListener("scroll", () => {
 
 /* ---------- TYPED SUBTITLE ---------- */
 const phrases = [
+  "A Platform & Workplace Engineering Leader.",
   "A DevOps & Infrastructure Leader.",
   "A Platform Engineering Innovator.",
   "A Cloud & FinOps Strategist.",
@@ -132,6 +133,12 @@ typeLoop();
 
 /* ---------- PROJECTS / FLAGSHIP WORK ---------- */
 const projects = [
+  {
+    title: "Recovery & Resilience 🛡️",
+    desc: "Leading disaster recovery and resilience at Funding Circle. Planned and co-led an end-to-end recovery exercise that walked every runbook in order and gave every gap it found an owner, with cross-region backup for the critical applications now in build and a full restore test to follow.",
+    tags: ["Disaster Recovery", "AWS", "Resilience", "Risk Reporting"],
+    meta: "Funding Circle · 2026",
+  },
   {
     title: "Internal Developer Platform 🚀",
     desc: "Designed and shipped a self-serve Internal Developer Platform as an internal product for 200+ engineers, with golden paths and a service catalogue that cut platform-team ticket volume and sped up onboarding.",
@@ -215,7 +222,8 @@ const skills = [
   "AWS", "Terraform", "Terragrunt", "Cloud Infrastructure as Code", "Docker",
   "GitHub Actions", "Datadog", "Ansible", "Chef", "Internal Developer Platforms",
   "FinOps", "SRE / DORA", "Palo Alto Prisma (SASE)", "CrowdStrike", "Snyk",
-  "ISO 27001", "Zero Trust", "IAM Lifecycle", "Llama / LLMs",
+  "ISO 27001", "Zero Trust", "IAM Lifecycle", "Okta Identity Governance",
+  "Disaster Recovery", "Cloud & AI Cost Governance", "Claude Enterprise", "Llama / LLMs",
   "MCP Servers (Model Context Protocol)", "Claude Code", "AI Vibecoding", "Python",
   "VMware", "Equinix", "M&A Integration", "Business Continuity",
   "Engineering Leadership", "Polyglot 🌍", "Star Citizen (3,000 hrs) 🚀", "Coffee ☕",
@@ -227,11 +235,20 @@ document.getElementById("pills").innerHTML = skills
 /* ---------- EXPERIENCE ---------- */
 const experience = [
   {
-    company: "Awin",
-    role: "Director of DevOps & IT Operations",
-    date: "Nov 2020 – Present",
+    company: "Funding Circle",
+    role: "Platform & Workplace Engineering Director",
+    date: "Sep 2026 – Present",
     short:
-      "Lead a 24-person platform engineering organisation supporting 200+ developers on a hybrid AWS and Equinix estate, with a €4M budget.",
+      "Lead Cloud Platform, Enterprise Services, and Product Operations, about 20 people in London and Sofia through three managers, at a listed UK fintech lender. It is the first time the three teams have sat under one leader.",
+    more:
+      "Own the AWS platform and its direction, from the landing zone to the target architecture, and lead disaster recovery and resilience, reporting progress to the Technology Risk Committee. Hold the budget for the three teams, the AWS bill, and AI tooling, with cloud and AI cost run as a KPI. So far: built the case for a three-year AWS enterprise discount agreement, planned and co-led an end-to-end recovery exercise across every runbook, sponsored cross-region backup for the critical applications and Okta Identity Governance for time-limited access to sensitive data, started the first AWS Well-Architected review, and set up a single view of AI spend across Claude and Copilot.",
+  },
+  {
+    company: "Awin",
+    role: "Director of DevOps & IT Infrastructure",
+    date: "Nov 2020 – Sep 2026",
+    short:
+      "Led a 24-person platform engineering organisation supporting 200+ developers on a hybrid AWS and Equinix estate, with a €4M budget.",
     more:
       "Unified Systems Engineering, Network Operations, and IT Operations into a single DevOps function; cut AWS infrastructure code drift from 25% to 0% with a periodic Terraform drift-detection service on ECS (one task per Terragrunt stack, plans consolidated, no-deletion drift auto-applied and the rest reported); delivered $1.6M in savings through FinOps and vendor strategy; shipped an Internal Developer Platform; built an LLM-to-MCP AI capability; co-authored the AI governance framework; and led M&A integration and due diligence for ShareASale and Singleview.",
   },
@@ -294,9 +311,9 @@ const experience = [
     role: "Global Product Support Manager",
     date: "2008 – 2010",
     short:
-      "Built a global product support function from scratch and led M&A due diligence and asset transition through Nortel's bankruptcy and sale.",
+      "Built a global product support organisation of about 110 engineers from scratch and led M&A due diligence and asset transition through Nortel's bankruptcy and sale.",
     more:
-      "Assembled and trained an 82-engineer support organisation in two months, surpassed prior team metrics within three, and kept performance and morale high through Chapter 11 headcount reductions while coordinating asset handovers with legal, finance, and acquiring entities.",
+      "Stood up about ten teams across voice over IP, routing, and firewall specialisms in three to four months by hiring the managers first and having them hire beneath them, surpassed the previous team's metrics within three months, and kept performance and morale high through Chapter 11 headcount reductions while coordinating asset handovers with legal, finance, and acquiring entities.",
   },
   {
     company: "Thomson Reuters",
